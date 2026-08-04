@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thread &amp; Fold — Bespoke Bookbinding Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE9DE;
+    --paper-dim:#E4DCCB;
+    --ink:#211B15;
+    --thread:#A83E2A;
+    --moss:#5C6B4E;
+    --gold:#B08A4E;
+    --umber:#3B2E22;
+    --line: rgba(33,27,21,0.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--thread); color:var(--paper); }
+
+  a{ color:inherit; text-decoration:none; }
+  img{max-width:100%; display:block;}
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- Focus visibility ---------- */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--thread);
+    outline-offset:3px;
+  }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(239,233,222,0.88);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 32px;
+    max-width:1120px; margin:0 auto;
+  }
+  .mark{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:0.01em;
+  }
+  .mark em{ font-style:italic; color:var(--thread); }
+  nav.links{ display:flex; gap:36px; }
+  nav.links a{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.09em;
+    font-weight:500;
+    color:var(--umber);
+    position:relative;
+    padding-bottom:4px;
+  }
+  nav.links a::after{
+    content:'';
+    position:absolute; left:0; bottom:0;
+    width:0; height:1px; background:var(--thread);
+    transition:width .25s ease;
+  }
+  nav.links a:hover::after{ width:100%; }
+  .nav-cta{
+    font-size:13px; font-weight:600;
+    border:1px solid var(--ink);
+    padding:9px 18px;
+    border-radius:2px;
+    letter-spacing:0.04em;
+    transition: background .2s ease, color .2s ease;
+  }
+  .nav-cta:hover{ background:var(--ink); color:var(--paper); }
+  @media (max-width:760px){ nav.links{ display:none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:96px 32px 64px;
+    max-width:1120px; margin:0 auto;
+    display:grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap:64px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--moss);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px; height:1px;
+    background:var(--moss);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(40px, 5.4vw, 68px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+  }
+  h1 .stitch-i{
+    font-style:italic;
+    font-weight:500;
+    color:var(--thread);
+  }
+  .hero p.lede{
+    margin-top:24px;
+    font-size:17px;
+    line-height:1.65;
+    color:var(--umber);
+    max-width:46ch;
+  }
+  .hero-ctas{
+    margin-top:36px;
+    display:flex; align-items:center; gap:28px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background:var(--ink);
+    color:var(--paper);
+    font-size:14px; font-weight:600;
+    padding:14px 26px;
+    border-radius:2px;
+    letter-spacing:0.02em;
+    display:inline-block;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .btn-primary:hover{ background:var(--thread); transform:translateY(-1px); }
+  .btn-ghost{
+    font-size:14px; font-weight:500;
+    color:var(--umber);
+    border-bottom:1px solid var(--umber);
+    padding-bottom:2px;
+  }
+
+  /* signature stitched book graphic */
+  .book-graphic{ width:100%; }
+  .stitch-draw{
+    stroke-dasharray: 1400;
+    stroke-dashoffset: 1400;
+    animation: draw 2.4s ease forwards 0.3s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .fade-up{
+    opacity:0; transform:translateY(14px);
+    animation: fadeUp .7s ease forwards;
+  }
+  .fade-up.d1{ animation-delay:.05s; }
+  .fade-up.d2{ animation-delay:.18s; }
+  .fade-up.d3{ animation-delay:.3s; }
+  @keyframes fadeUp{ to{ opacity:1; transform:translateY(0); } }
+
+  @media (max-width:900px){
+    .hero{ grid-template-columns:1fr; padding-top:56px; }
+  }
+
+  /* ---------- Stitched divider ---------- */
+  .stitch-divider{
+    width:100%; height:26px;
+    display:block;
+  }
+  .stitch-divider path{
+    stroke:var(--thread);
+    stroke-width:2;
+    fill:none;
+    stroke-linecap:round;
+    stroke-dasharray: 10 9;
+  }
+
+  /* ---------- Section shared ---------- */
+  section{ padding:88px 0; }
+  .section-head{
+    max-width:640px;
+    margin-bottom:56px;
+  }
+  .section-head .eyebrow{ margin-bottom:16px; }
+  h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(30px, 3.4vw, 42px);
+    line-height:1.1;
+  }
+  .section-head p{
+    margin-top:16px;
+    font-size:16px;
+    line-height:1.6;
+    color:var(--umber);
+  }
+
+  /* ---------- Process (real sequence: Fold, Sew, Case, Press) ---------- */
+  .process{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    border-top:1px solid var(--line);
+  }
+  .step{
+    padding:32px 28px 32px 0;
+    border-right:1px solid var(--line);
+    position:relative;
+  }
+  .step:last-child{ border-right:none; }
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--thread);
+    letter-spacing:0.08em;
+  }
+  .step h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:22px;
+    margin:14px 0 10px;
+  }
+  .step p{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--umber);
+  }
+  @media (max-width:900px){
+    .process{ grid-template-columns:1fr; }
+    .step{ border-right:none; border-bottom:1px solid var(--line); padding:28px 0; }
+  }
+
+  /* ---------- Editions (gallery) ---------- */
+  .editions{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .edition-card{
+    background:var(--paper-dim);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:28px 24px 24px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .edition-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 14px 30px rgba(33,27,21,0.1);
+  }
+  .swatch{
+    width:100%; height:120px;
+    border-radius:2px;
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .swatch::after{
+    content:'';
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 14px);
+  }
+  .swatch.s1{ background:linear-gradient(135deg, #8C4A34, #5C3624); }
+  .swatch.s2{ background:linear-gradient(135deg, #5C6B4E, #3E4A34); }
+  .swatch.s3{ background:linear-gradient(135deg, #3B2E22, #211B15); }
+  .edition-card h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:20px;
+    margin-bottom:8px;
+  }
+  .edition-card .spec{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--moss);
+    margin-bottom:12px;
+  }
+  .edition-card p{
+    font-size:14px; line-height:1.6; color:var(--umber);
+  }
+  @media (max-width:900px){ .editions{ grid-template-columns:1fr; } }
+
+  /* ---------- Quote / craft note ---------- */
+  .note{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:4px;
+    padding:56px;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:36px;
+    align-items:center;
+  }
+  .note blockquote{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(22px,2.6vw,30px);
+    line-height:1.35;
+  }
+  .note cite{
+    display:block;
+    margin-top:20px;
+    font-style:normal;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    color:var(--gold);
+  }
+  @media (max-width:760px){
+    .note{ grid-template-columns:1fr; padding:36px 28px; }
+  }
+
+  /* ---------- Commission / CTA ---------- */
+  .commission{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:64px;
+    align-items:start;
+  }
+  .commission-form{
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--moss);
+    margin-bottom:6px;
+  }
+  .field input, .field textarea{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    padding:10px 2px;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;
+    border-bottom-color:var(--thread);
+  }
+  .commission-form button{
+    margin-top:10px;
+    align-self:flex-start;
+    background:var(--thread);
+    color:var(--paper);
+    font-weight:600; font-size:14px;
+    padding:14px 28px;
+    border:none; border-radius:2px;
+    cursor:pointer;
+    transition:background .2s ease;
+  }
+  .commission-form button:hover{ background:#8f3121; }
+  @media (max-width:900px){ .commission{ grid-template-columns:1fr; gap:40px; } }
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 0 56px;
+  }
+  .foot-row{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:16px;
+  }
+  .foot-row p{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--umber);
+  }
+  .foot-links{ display:flex; gap:24px; }
+  .foot-links a{
+    font-size:12px; color:var(--umber);
+  }
+  .foot-links a:hover{ color:var(--thread); }
+
+  @media (prefers-reduced-motion: reduce){
+    .stitch-draw{ animation:none; stroke-dashoffset:0; }
+    .fade-up{ animation:none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="mark">Thread <em>&amp;</em> Fold</div>
+    <nav class="links">
+      <a href="#process">Process</a>
+      <a href="#editions">Editions</a>
+      <a href="#commission">Commission</a>
+    </nav>
+    <a class="nav-cta" href="#commission">Start a book</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow fade-up">Hand-bound in small runs</div>
+      <h1 class="fade-up d1">Every book<br>held together<br>by a <span class="stitch-i">visible</span> stitch.</h1>
+      <p class="lede fade-up d2">We fold, sew, case, and press each volume by hand — no adhesive bindings, no shortcuts. If you can see the thread, you can trust the spine.</p>
+      <div class="hero-ctas fade-up d3">
+        <a class="btn-primary" href="#commission">Commission a binding</a>
+        <a class="btn-ghost" href="#process">See how it's made</a>
+      </div>
+    </div>
+
+    <svg class="book-graphic" viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of an open hand-bound book with visible spine stitching">
+      <rect x="30" y="40" width="360" height="250" rx="4" fill="#E4DCCB" stroke="#3B2E22" stroke-opacity="0.25"/>
+      <path d="M210 40 V290" stroke="#3B2E22" stroke-opacity="0.25"/>
+      <path d="M60 70 H180 M60 95 H170 M60 120 H180 M60 145 H160" stroke="#3B2E22" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+      <path d="M240 70 H360 M240 95 H350 M240 120 H360 M240 145 H340" stroke="#3B2E22" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+      <path class="stitch-draw" d="M210 40 V290" stroke="#A83E2A" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10"/>
+      <g class="stitch-draw" stroke="#A83E2A" stroke-width="2.4" stroke-linecap="round">
+        <path d="M198 55 L222 65"/>
+        <path d="M198 95 L222 105"/>
+        <path d="M198 135 L222 145"/>
+        <path d="M198 175 L222 185"/>
+        <path d="M198 215 L222 225"/>
+        <path d="M198 255 L222 265"/>
+      </g>
+    </svg>
+  </section>
+
+  <svg class="stitch-divider" viewBox="0 0 1120 26" preserveAspectRatio="none">
+    <path d="M0 13 H1120"/>
+  </svg>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">The bindery, in order</div>
+        <h2>Four stages, one continuous thread</h2>
+        <p>Every commission passes through the same sequence our founder learned at a Lisbon bindery in 1994 — nothing skipped, nothing outsourced.</p>
+      </div>
+
+      <div class="process">
+        <div class="step">
+          <div class="step-num">01 — Fold</div>
+          <h3>Fold</h3>
+          <p>Sheets are scored and folded into signatures by hand, grain running true so pages lie flat for a lifetime.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02 — Sew</div>
+          <h3>Sew</h3>
+          <p>Signatures are sewn through the fold on a wooden frame with waxed linen thread — the stitch you'll see on the spine.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03 — Case</div>
+          <h3>Case</h3>
+          <p>A cloth or leather case is built to the block's exact dimensions, then hinged and lined by hand.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04 — Press</div>
+          <h3>Press</h3>
+          <p>The finished book rests under weight for 48 hours so the boards set flat and the spine holds its shape.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <svg class="stitch-divider" viewBox="0 0 1120 26" preserveAspectRatio="none">
+    <path d="M0 13 H1120"/>
+  </svg>
+
+  <section id="editions">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Current editions</div>
+        <h2>Three cloths, three characters</h2>
+        <p>Standing editions available for immediate order, or as a starting point for a custom commission.</p>
+      </div>
+
+      <div class="editions">
+        <div class="edition-card">
+          <div class="swatch s1"></div>
+          <h3>The Fieldbook</h3>
+          <div class="spec">RUSSET BUCKRAM · 96 PP · A5</div>
+          <p>A hardy notebook cloth-bound in weather-resistant buckram, sewn to lie flat for sketching or field notes.</p>
+        </div>
+        <div class="edition-card">
+          <div class="swatch s2"></div>
+          <h3>The Ledger</h3>
+          <div class="spec">MOSS CANVAS · 160 PP · B5</div>
+          <p>Squared pages under a canvas case, built for long-term record keeping with a sewn-in ribbon marker.</p>
+        </div>
+        <div class="edition-card">
+          <div class="swatch s3"></div>
+          <h3>The Folio</h3>
+          <div class="spec">UMBER LEATHER · 220 PP · A4</div>
+          <p>Our largest binding, quarter-bound in leather with marbled endpapers, made to order per commission.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="note">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M6 24 H42" stroke="#B08A4E" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <blockquote>A book bound with sewn signatures can be opened flat ten thousand times. One bound with glue alone rarely survives a hundred.</blockquote>
+          <cite>— studio notebook, on why we don't use perfect binding</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <svg class="stitch-divider" viewBox="0 0 1120 26" preserveAspectRatio="none">
+    <path d="M0 13 H1120"/>
+  </svg>
+
+  <section id="commission">
+    <div class="wrap">
+      <div class="commission">
+        <div>
+          <div class="eyebrow">Custom commissions</div>
+          <h2>Tell us what you're binding</h2>
+          <p style="margin-top:16px; font-size:16px; line-height:1.65; color:var(--umber); max-width:44ch;">
+            Wedding guest books, family archives, restaurant menus, artist proofs — if it can be sewn, we've likely bound one. Commissions typically take three to five weeks depending on materials.
+          </p>
+        </div>
+
+        <form class="commission-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Request sent';">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="Your name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="details">What are you binding?</label>
+            <textarea id="details" rows="4" placeholder="Page count, size, material, occasion..."></textarea>
+          </div>
+          <button type="submit">Send commission request</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <p>THREAD &amp; FOLD BINDERY — EST. 1994</p>
+    <div class="foot-links">
+      <a href="#process">Process</a>
+      <a href="#editions">Editions</a>
+      <a href="#commission">Commission</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
